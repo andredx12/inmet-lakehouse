@@ -23,10 +23,10 @@ def medicoes(temperatura="25,5", chuva="0"):
     return f"{chuva};923,8;923,9;923,3;100;{temperatura};18,5;26;25;19;18,3;83;79;79;155;7,5;,8;"
 
 
-def montar_csv(linhas, novo, uf="SP", codigo="A701", colunas=COLUNAS):
+def montar_csv(linhas, novo, uf="SP", codigo="A701", colunas=COLUNAS, latitude="-23,5"):
     """Monto um CSV igual ao do INMET, no formato antigo ou no de 2019 em diante."""
     cabecalho = ["REGIAO:;SE" if novo else "REGIÃO:;SE", f"UF:;{uf}", "ESTACAO:;TESTE",
-                 f"CODIGO (WMO):;{codigo}", "LATITUDE:;-23,5", "LONGITUDE:;-46,6", "ALTITUDE:;785,64",
+                 f"CODIGO (WMO):;{codigo}", f"LATITUDE:;{latitude}", "LONGITUDE:;-46,6", "ALTITUDE:;785,64",
                  "DATA DE FUNDACAO:;25/07/06"]
     datas = "Data;Hora UTC;" if novo else "DATA (YYYY-MM-DD);HORA (UTC);"
     corpo = []

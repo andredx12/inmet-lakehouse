@@ -51,3 +51,16 @@ def test_comparacao_acha_o_aquecimento(tmp_path, criar_zip):
             "SELECT max_antes, max_depois, dias35_antes, round(dias35_depois) FROM comparacao"
         ).fetchall()[0]
     assert (antes, depois, d1, d2) == (26, 36, 0, 365)
+
+
+def test_tira_a_estacao_da_antartida_e_o_sensor_travado(tmp_path, criar_zip):
+    zip_ = criar_zip(2020, [
+        montar_csv(horas(2020, 3, temperatura="45"), True),
+        montar_csv(horas(2020, 3, temperatura="-10"), True, codigo="C891", latitude="-84"),
+    ])
+    processar_ano(2020, zip_, tmp_path / "silver", tmp_path / "gold")
+    banco = tmp_path / "gold" / "teste.duckdb"
+    montar_banco(tmp_path / "gold", banco)
+    with duckdb.connect(str(banco)) as con:
+        assert con.execute("SELECT codigo FROM dim_estacao").fetchall() == [("A701",)]
+        assert con.execute("SELECT DISTINCT codigo, temperatura_max FROM diario").fetchall() == [("A701", None)]
