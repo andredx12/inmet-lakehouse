@@ -1,0 +1,7 @@
+requests
+polars>=1.0
+pyarrow
+pandas
+duckdb>=2
+matplotlib
+pytest
