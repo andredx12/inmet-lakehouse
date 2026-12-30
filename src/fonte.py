@@ -45,7 +45,8 @@ def baixar(ano, destino, tentativas=8):
                 resposta.raise_for_status()
                 # 206 é a continuação. Se vier 200, o servidor mandou tudo de novo
                 with open(destino, "ab" if resposta.status_code == 206 else "wb") as arquivo:
-                    for pedaco in resposta.iter_content(1 << 20):
+                    # pedaços pequenos, para perder pouco quando a conexão cair
+                    for pedaco in resposta.iter_content(1 << 16):
                         arquivo.write(pedaco)
         except (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError):
             continue
