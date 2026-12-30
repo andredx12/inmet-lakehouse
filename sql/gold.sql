@@ -1,7 +1,4 @@
-CREATE OR REPLACE TABLE diario AS
-SELECT * FROM read_parquet('{gold}/diario_*.parquet');
-
--- uma linha por estação, com o cadastro mais recente
+-- deixo uma linha por estação, com o cadastro mais recente
 CREATE OR REPLACE TABLE dim_estacao AS
 SELECT
     codigo,
@@ -14,9 +11,22 @@ SELECT
     min(ano)                AS primeiro_ano,
     max(ano)                AS ultimo_ano
 FROM read_parquet('{gold}/estacoes_*.parquet')
-GROUP BY codigo;
+GROUP BY codigo
+-- tiro a Criosfera, que fica na Antártida mas está cadastrada como SP
+HAVING arg_max(latitude, ano) > -40;
 
--- média por estação e mês, só com pelo menos 20 dias válidos
+-- nestas estações o sensor às vezes trava em 45,0 °C, então descarto a máxima desses dias
+CREATE OR REPLACE TABLE diario AS
+SELECT d.* REPLACE (
+    round(CAST(d.temperatura_media AS DOUBLE), 2) AS temperatura_media,
+    CASE WHEN d.temperatura_max < 44.95 THEN round(CAST(d.temperatura_max AS DOUBLE), 1) END AS temperatura_max,
+    round(CAST(d.temperatura_min AS DOUBLE), 1)   AS temperatura_min,
+    round(CAST(d.rajada_max AS DOUBLE), 1)        AS rajada_max
+)
+FROM read_parquet('{gold}/diario_*.parquet') d
+JOIN dim_estacao USING (codigo);
+
+-- calculo a média por estação e mês, só com pelo menos 20 dias válidos
 CREATE OR REPLACE TABLE mensal AS
 SELECT
     codigo,
