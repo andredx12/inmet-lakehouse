@@ -1,0 +1,54 @@
+name: Pipeline
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 10 * * 3" # rodo toda quarta, e só baixo o ano que mudou
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pipeline
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Testes
+        run: pytest -q
+
+      # trago os anos que já processei, para não baixar tudo de novo
+      - name: Restaurar dados
+        run: |
+          mkdir -p data/gold
+          if gh release view dados > /dev/null 2>&1; then
+            gh release download dados --dir data/gold --pattern '*.parquet' --pattern manifesto.json
+          else
+            echo "Primeira execução, começo do zero."
+          fi
+
+      - name: Rodar pipeline
+        run: python -u src/pipeline.py
+
+      - name: Publicar dados
+        run: |
+          gh release view dados > /dev/null 2>&1 || gh release create dados \
+            --title "Dados atualizados" \
+            --notes "Resumo diário das estações do INMET desde 2000. Atualizo quando o INMET publica dados novos."
+          gh release upload dados data/gold/*.parquet data/gold/manifesto.json data/gold/inmet.duckdb --clobber
