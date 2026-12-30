@@ -46,9 +46,11 @@ jobs:
       - name: Rodar pipeline
         run: python -u src/pipeline.py
 
+      # publico mesmo se cair no meio, para a próxima execução continuar daí
       - name: Publicar dados
+        if: ${{ !cancelled() && hashFiles('data/gold/manifesto.json') != '' }}
         run: |
           gh release view dados > /dev/null 2>&1 || gh release create dados \
             --title "Dados atualizados" \
             --notes "Resumo diário das estações do INMET desde 2000. Atualizo quando o INMET publica dados novos."
-          gh release upload dados data/gold/*.parquet data/gold/manifesto.json data/gold/inmet.duckdb --clobber
+          gh release upload dados data/gold/* --clobber
