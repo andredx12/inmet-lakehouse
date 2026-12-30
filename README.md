@@ -107,6 +107,8 @@ Com `--desde 2024` baixo cerca de 280 MB. Sem essa opção, processo os 27 anos,
 
 Deixei a análise com os gráficos em [`notebooks/analise.ipynb`](notebooks/analise.ipynb). Nela eu uso o banco pronto, sem baixar nada do INMET.
 
+**No Kaggle:** deixei o [notebook público](https://www.kaggle.com/code/andeklekkdk/os-dias-estao-mais-quentes-no-brasil), já com os gráficos prontos para ver.
+
 ## Tecnologias que usei
 
 Python, Polars, DuckDB, SQL, Parquet, pytest, Matplotlib e GitHub Actions.
