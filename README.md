@@ -77,7 +77,7 @@ Nos dois, 0,8 pode vir escrito como `,8`.
 
 | Execução | Anos processados | Tempo |
 |---|---:|---:|
-| Primeira | 27 | cerca de 25 min |
+| Primeira | 27 | 21 min 37 s |
 | Seguinte, sem dado novo | 0 | 1 min 18 s |
 
 Comparo a data e o tamanho de cada arquivo com o que anotei na última vez. Se nada mudou, não baixo.
